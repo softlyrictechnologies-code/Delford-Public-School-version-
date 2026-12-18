@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix New DELFORD Public School",
+  "description": "Official website for DELFORD Public School in Pattukkottai, Tamil Nadu, India. Together, We Inspire Role Models! Pre-KG to Class 12 education.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

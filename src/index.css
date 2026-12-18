@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", "Noto Sans Tamil", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Poppins", "Noto Sans Tamil", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* DELFORD Pattukkottai Design System Tokens */
+  --color-navy: #174B78;
+  --color-navy-dark: #10375A;
+  --color-navy-deep: #0D2C49;
+  --color-navy-footer: #11375A;
+
+  --color-green: #2E8B57;
+  --color-green-dark: #226B42;
+  --color-green-soft: #EDF5EA;
+
+  --color-gold: #E8B64A;
+  --color-gold-dark: #C8962C;
+
+  --color-terracotta: #B96B45;
+  --color-terracotta-soft: #FDF2EC;
+  --color-orange: #E07A28;
+  --color-orange-soft: #FFF3E8;
+
+  --color-cream: #FFF9EF;
+  --color-cream-deep: #F8ECD8;
+  --color-sky-soft: #EAF3F8;
+
+  --color-ink: #12263A;
+  --color-body: #4B5563;
+  --color-muted: #6B7280;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #FAFBFD;
+}
+
+:root {
+  --dps-navy: #174B78;
+  --dps-navy-dark: #10375A;
+  --dps-navy-deep: #0D2C49;
+  --dps-navy-footer: #11375A;
+  --dps-green: #2E8B57;
+  --dps-green-dark: #226B42;
+  --dps-green-soft: #EDF5EA;
+  --dps-gold: #E8B64A;
+  --dps-gold-dark: #C8962C;
+  --dps-terracotta: #B96B45;
+  --dps-terracotta-soft: #FDF2EC;
+  --dps-orange: #E07A28;
+  --dps-orange-soft: #FFF3E8;
+  --dps-cream: #FFF9EF;
+  --dps-cream-deep: #F8ECD8;
+  --dps-sky-soft: #EAF3F8;
+  --dps-ink: #12263A;
+  --dps-body: #4B5563;
+  --dps-muted: #6B7280;
+  --dps-surface: #FFFFFF;
+  --dps-surface-alt: #FAFBFD;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: var(--dps-body);
+    background-color: var(--dps-surface-alt);
+  }
+
+  body {
+    overflow-x: hidden;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    color: var(--dps-navy);
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  section[id],
+  article[id],
+  div[id] {
+    scroll-margin-top: 140px;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--dps-navy);
+    outline-offset: 2px;
+  }
+}
+
+.dps-display {
+  font-size: clamp(2.5rem, 4.5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.dps-h1 {
+  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.dps-h2 {
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.dps-h3 {
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.dps-eyebrow {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+}
+
+.dps-prose-measure {
+  max-width: 68ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

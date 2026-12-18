@@ -1,0 +1,317 @@
+# MASTER BUILD PROMPT v2: DELFORD PUBLIC SCHOOL WEBSITE
+
+You are a senior front-end engineer and UI designer. Build a complete, responsive, production-grade multi-page website for **DELFORD Public School, Pattukkottai, Tamil Nadu, India**.
+
+**Stack:** React 18 + TypeScript + Vite, Tailwind CSS, React Router v6, Lucide Icons, Framer Motion (light use only).
+**Working method:** Build in the order given in Section 13. After each phase, confirm the acceptance checks in Section 14 before moving on. Never skip a page, and never use lorem ipsum.
+
+---
+
+## 1. VERIFIED SCHOOL DATA (single source of truth)
+
+Put all of this in `src/data/school.ts` and import it everywhere. Never hard-code it in components.
+
+| Field | Value |
+|---|---|
+| Name | DELFORD Public School (short: DELFORD / DPS; formerly *Arunodhaya*) |
+| Tagline | Together, We Inspire Role Models! |
+| Core message | We develop children, not just students. |
+| Motto | Learn · Lead · Grow (cycle: TEACH → LEAD → GROW) |
+| Grades | Pre-KG to Class 12 |
+| Location | Pattukkottai, Tamil Nadu, India |
+| Phone | 04373-226557 (`tel:+914373226557`) |
+| Email | DelfordSchool@gmail.com |
+| Website | https://www.delfordschool.com |
+| Instagram | https://www.instagram.com/delford_public_school |
+| YouTube | https://www.youtube.com/@DelfordPublicSchool |
+| Logo | Client-supplied emblem at `/brand/delford-logo.png`, always 1:1, never stretched |
+
+### Learning stages (also in `school.ts`)
+
+| Slug | Name | Range | Note |
+|---|---|---|---|
+| `early-learning` | Early Learning Centre | Ages 2–6 (Pre-KG, LKG, UKG) | |
+| `primary` | Primary School | Classes 1–5 | **Open item:** the original brief said "Classes 2–5", which leaves Class 1 unassigned. Use "Classes 1–5" and flag it for the school office to confirm. |
+| `middle` | Middle School | Classes 6–8 | |
+| `high` | High School | Classes 9–10 | |
+| `higher-secondary` | Higher Secondary | Classes 11–12 | |
+
+### Strict integrity rules
+- **Never invent:** statistics, board-exam percentages, awards, testimonials, teacher or leader names, fees, age cut-off dates, street address, or events.
+- Wherever a street address, fee, age cut-off, board or curriculum, or group or subject option is needed, show a gentle note: *"Please confirm with the DELFORD school office."* Use one reusable `<OfficeConfirmNote />` component for this.
+- Dynamic sections (Events, Achievements, News, Results, Gallery albums) show a designed **empty state**: an illustration, a one-line explanation, and a link to Contact. Never show dummy cards.
+- All photography goes through `src/data/media.ts` as a map of `key → {src, alt}`. Until real photos exist, use tasteful gradient/icon fallbacks (see `MediaFrame`) and list every missing asset in `ASSETS_NEEDED.md`.
+
+---
+
+## 2. PROJECT STRUCTURE
+
+```
+src/
+  app/            App.tsx, router.tsx, providers
+  components/
+    layout/       Header, Footer, MobileDrawer, PageBanner, Section, Container, AnchorBar
+    ui/           Button, Card, Badge, Accordion, Tabs, Modal, MediaFrame, EmptyState, Pagination, FormField
+    school/       StageCard, StageDetailModal, StageArtwork, DimensionCard, PromiseCard, PillarCard, CampusCard, EventCard, OfficeConfirmNote
+    forms/        EnquiryModal, EnquiryForm, ContactForm
+  pages/          Home, About, Academics, People, Facilities, Activities, ActivityDetail,
+                  Events, EventDetail, Gallery, GalleryAlbum, Achievements, AchievementDetail,
+                  News, Results, Careers, Admissions, Contact, Privacy, Terms, NotFound
+  pages/admin/    AdminLayout + 8 module placeholder pages
+  data/           school.ts, nav.ts, stages.ts, dimensions.ts, faqs.ts, media.ts
+  services/       contentFeedService.ts, enquiryService.ts
+  hooks/          usePageSeo.ts, useScrollSpy.ts, useReducedMotion.ts
+  styles/         index.css (tokens, base, utilities)
+public/           .htaccess, robots.txt, sitemap.xml, brand/, media/
+```
+
+Rules: pages only compose sections. Sections only compose components. Components receive data as props, with content in `/data`.
+
+---
+
+## 3. DESIGN SYSTEM
+
+### 3.1 Color tokens (define as CSS variables and map in `tailwind.config`)
+
+| Token | Hex | Use |
+|---|---|---|
+| `navy` | #174B78 | Primary: links, headings accents, buttons |
+| `navy-dark` / `navy-deep` / `navy-footer` | #10375A / #0D2C49 / #11375A | Hover, hero scrim, footer |
+| `green` / `green-dark` / `green-soft` | #2E8B57 / #226B42 / #EDF5EA | Secondary, success, soft sections |
+| `gold` / `gold-dark` | #E8B64A / #C8962C | Highlight, primary CTA on dark |
+| `terracotta` / `orange` | #B96B45 / #E07A28 | Warm accents, "LEAD" pillar |
+| `terracotta-soft` / `orange-soft` | #FDF2EC / #FFF3E8 | Tinted cards |
+| `cream` / `cream-deep` | #FFF9EF / #F8ECD8 | Warm section backgrounds |
+| `sky-soft` | #EAF3F8 | Light-blue sections |
+| `ink` / `body` | #12263A / #4B5563 | Headings / body text |
+| `surface` / `surface-alt` | #FFFFFF / #FAFBFD | Cards / page |
+
+**Section background rhythm (important):** alternate backgrounds so no two adjacent sections share one: `white → cream → white → green-soft → white → cream`. This gives the page its visual cadence.
+
+### 3.2 Typography
+- Google Fonts: **Poppins** (400–800) for headings and body, **Noto Sans Tamil** (400–700) as the Tamil fallback in the font stack. Preload the 400 and 600 weights.
+- Fluid scale using `clamp()`:
+  - `display`: 2.5rem → 4rem, weight 700, line-height 1.1
+  - `h1`: 2.25rem → 3.25rem
+  - `h2`: 1.75rem → 2.5rem
+  - `h3`: 1.25rem → 1.5rem
+  - `body`: 1rem / 1.7
+  - `eyebrow`: 0.75rem, uppercase, tracking 0.16em, weight 600, color `terracotta` or `green`
+- `text-wrap: balance` on h1–h4. `font-variant-numeric: tabular-nums` on phone numbers, dates, and counters. Body line length is capped at ~68ch.
+
+### 3.3 Layout and alignment system (applies to every page)
+- **Container:** max-width 1200px, horizontal padding 20px (mobile) / 32px (md) / 40px (lg), always centered.
+- **Section spacing:** `py-16` mobile, `py-20` md, `py-24` lg. Use the `<Section bg="white|cream|green-soft|sky-soft" id>` wrapper everywhere.
+- **Grid:** 12-column on desktop, 6 on tablet, 1 on mobile, gap 24px (32px on lg).
+- **Section header pattern (always the same):** eyebrow → H2 → one-sentence lede (max 60ch). Centered for overview sections; left-aligned when beside an image.
+- **Split layouts:** 12-col, text 6 or 5 cols, image 6 or 7 cols. **Alternate image side** (left/right) on consecutive splits. Align items `center`. On mobile, always stack with the image first.
+- **Card rules:** equal-height cards in a row (`h-full` plus flex column, CTA pinned to the bottom with `mt-auto`). Same padding (`p-6`/`p-8`), same radius, same icon size within a section.
+- **Radii:** cards `rounded-3xl` (large) / `rounded-2xl` (small); buttons and inputs `rounded-xl`; badges `rounded-full`.
+- **Borders and shadows:** `border border-navy/10`, `shadow-[0_24px_60px_-28px_rgba(23,75,120,0.2)]`; hover lifts `-translate-y-1` and a slightly stronger shadow (200ms).
+- **Icons:** Lucide only, stroke 1.75, placed in a 48px rounded tile tinted to the section color.
+- **Images:** fixed aspect ratios: hero 16:9, card 16:10, portrait 4:5, gallery 4:3. Use `object-cover` with a consistent soft-navy overlay on text-over-image.
+- **Decorative motif:** a subtle Tamil verandah-arch contour SVG at 6–8% opacity in banners and the hero's bottom edge. Never behind body text at higher opacity.
+
+### 3.4 Core components (spec)
+- **Button:** variants `primary` (navy), `gold` (for dark backgrounds), `outline`, `ghost-light` (translucent white); sizes md and lg. Minimum touch target 44px. Visible `focus-visible` ring (2px gold on dark, navy on light).
+- **MediaFrame:** wraps `<img>` with `referrerPolicy="no-referrer"`, `loading="lazy"` (except above-the-fold), explicit width and height to prevent layout shift, descriptive `alt`, and a gradient plus icon fallback on error.
+- **PageBanner:** breadcrumb → eyebrow → H1 → description. Props: `surface = white | cream | soft-green | light-blue`. Left-aligned, max 720px text, arch motif on the right. Height ≈ 280–340px desktop.
+- **AnchorBar:** a sticky secondary nav under the header (top: 80px), horizontally scrollable on mobile, with an active-section highlight via `useScrollSpy`. Used on About, Academics, and Admissions.
+- **EmptyState:** icon tile, title, one-line explanation, and an optional CTA. Used by every dynamic feed.
+- **Modal:** focus trap, Esc to close, scroll lock, returns focus to the trigger, `aria-modal`.
+- **Accordion:** one open at a time, `aria-expanded`, keyboard operable.
+- **Motion:** fade-up on scroll (12px, 400ms, once). Everything is disabled under `prefers-reduced-motion`.
+
+---
+
+## 4. NAVIGATION AND SHELL
+
+### 4.1 Header
+Sticky, `h-20`, `bg-white/85 backdrop-blur-md`, hairline bottom border, gains a shadow after scrolling 8px.
+- **Left:** logo (48px tall), linking to `/`.
+- **Center, 6 items:**
+  1. About Us → `/about`
+  2. Academics → `/academics`
+  3. **Campus** ▾ → Facilities `/facilities`, Activities `/activities`, Gallery `/gallery`, **People `/people`**
+  4. **Updates** ▾ → Events `/events`, Achievements `/achievements`, News & Notices `/news`, Results `/results`
+  5. Admissions → `/admissions`
+  6. Contact Us → `/contact`
+- **Right:** gold or navy `Enquire Now` button (opens `EnquiryModal`).
+- Dropdowns open on hover and focus, with a 150ms close delay, and close on Esc. Highlight the active route and its parent.
+- **Mobile (<1024px):** hamburger → full-height drawer with an accordion menu, a sticky bottom bar with `Call` and `Enquire Now`.
+- **Changes from the old brief:** `/people` was missing from navigation, so it now sits under Campus. `Careers` moves out of Updates (it isn't an update) into the footer and the People page.
+
+### 4.2 Footer (`bg-navy-footer`, white text)
+- **Top band:** a short CTA strip: "Ready to visit DELFORD?" with `Enquire Now` and `Call 04373-226557`.
+- **5-column grid (4/2/2/2/2 on 12-col; 2-col then 1-col on smaller screens):**
+  1. Inverse logo, tagline, location, phone, email, website, Instagram and YouTube buttons in brand colors (Instagram gradient, YouTube red).
+  2. Explore DELFORD: About, Academics, Facilities, Activities, Gallery, People.
+  3. School Updates: Events, Achievements, News & Notices, Results, Careers.
+  4. Learning Stages: five stages, each linking to `/academics#<slug>`.
+  5. Admissions: Overview, Eligibility & Stages, Process, Fees & FAQs, Contact & Visit.
+- **Bottom bar:** © {current year} DELFORD Public School · Privacy Policy · Terms & Conditions · Admin Portal.
+
+---
+
+## 5. HOMEPAGE (`/`): 9 sections in this exact order
+
+| # | Section (id) | Background | Layout |
+|---|---|---|---|
+| 1 | Hero | Navy scrim over media | Full-bleed carousel, content left-aligned in a 7-col block |
+| 2 | About Intro `#about-intro` | White | Split 5 / 7 (image left) |
+| 3 | Our Promise `#our-promise` | Cream | Split 5 / 7 (text left, 2×3 cards right) |
+| 4 | DPS Experience `#dps-experience` | White | Centered header + 5-card grid |
+| 5 | Four Dimensions `#four-dimensions` | Green-soft | Centered header + 4-up grid |
+| 6 | Our Approach `#our-approach` | White | Centered header + 3-up pillars |
+| 7 | Learning & Campus Life `#learning-and-life` | Cream | Centered header + 3×2 photo cards |
+| 8 | School Updates `#school-updates` | White | 3-block bento grid |
+| 9 | Admissions CTA `#admissions` | Cream | Single wide split card |
+
+**1. Hero**
+- Height `min-h-[calc(100vh-80px)]`, minimum 620px.
+- Background carousel rotating (7s) between a muted looping video (`/media/delford_campus_reel.mp4`, with a poster image) and 4 photos: sunlit classroom, teacher guiding students, science lab discovery, green campus lawn. Crossfade 800ms. Respect reduced motion by showing a static poster only. On mobile and data-saver, skip the video and use photos only.
+- Scrim: `linear-gradient(90deg, navy-deep/90 0%, navy/60 55%, transparent 100%)` plus a bottom fade. Text contrast ≥ 4.5:1.
+- Content (left, max 640px): eyebrow `Pattukkottai, Tamil Nadu · Pre-KG to Class 12` → H1 `Together, We Inspire Role Models!` → `We develop children, not just students.` → a `Learn · Lead · Grow` chip row → buttons `Enquire Now` (gold) and `Explore Academics` (ghost-light).
+- Bottom control bar (glass, full width inside container): `01 / 05` counter and caption · slide tabs · mute/unmute (video slides only) · play/pause · prev/next. All buttons have `aria-label`s, and the carousel pauses on hover and focus.
+
+**2. About Intro:** framed portrait photo (4:5, offset gold outline) left. Right: eyebrow `Pattukkottai`, H2, a story paragraph mentioning the former name Arunodhaya (only verified facts), a highlighted `LEARN · LEAD · GROW` box (cream-deep, left gold border), and buttons `Read Our Story` (`/about`) and `Visit Campus` (`/contact`).
+
+**3. Our Promise:** left column holds the quote "We develop children, not just students." in display type, plus a rounded learning-desk photo. Right column: 2×3 icon cards: Strong Academic Foundations, Attentive Teachers & Mentors, Fluent English & Strong Tamil, Leadership & Everyday Ownership, Curiosity & Creative Discovery, Rooted Character & Values. Each card has an icon tile, a title, and a one-line description with no claims or numbers.
+
+**4. DPS Experience:** a 6-column grid on desktop: the first 2 cards (Early Learning Centre, Primary) span 3 columns each (featured, taller artwork); the next 3 (Middle, High, Higher Secondary) span 2 columns each. Tablet: 2 columns. Mobile: 1 column. Each card has custom inline SVG `StageArtwork`, a stage name, a class/age badge, a 2-line description, and a `Stage Overview` button that opens `StageDetailModal` (artwork, learning focus bullets, `OfficeConfirmNote`, `Enquire for This Stage`, which pre-selects the grade in `EnquiryModal`).
+
+**5. Four Dimensions:** four equal cards: `01 Holistic Development` (Character → Curiosity → Creativity → Confidence), `02 Academic & Future-Ready Learning` (Discover → Question → Create → Apply), `03 Effective Communication` (Listen → Speak → Express → Connect), `04 Learning Beyond the Classroom` (Explore → Participate → Own → Contribute). Large faded numeral, icon, title, and the flow rendered as a chip chain with arrow glyphs.
+
+**6. Our Approach:** centered H2 `Learn · Lead · Grow`, then three pillar cards (TEACH, LEAD, GROW). LEAD is highlighted in `orange` with a slight scale-up. Thin connector arrows between cards on desktop.
+
+**7. Learning & Campus Life:** six photo cards (16:10, gradient label at the bottom): Smart Classrooms, Science & Inquiry Labs, Library & Reading Corner, Sports & Morning Wellness, Arts, Music & Expression, Guided Community Life. Each links to `/facilities`, `/activities`, or `/people`.
+
+**8. School Updates:** bento grid. Left (7 cols): Events feed, a 2×2 `EventCard` grid or an `EmptyState` linking to `/events`. Right (5 cols), stacked: Achievements & Results card (green-soft → `/achievements`, `/results`) and Photo Gallery & Notices card (sky-soft → `/gallery`, `/news`). Data comes from `contentFeedService` (returns `[]` cleanly).
+
+**9. Admissions CTA:** a single rounded-3xl white card with a shadow: campus lawn photo on the left (5 cols). Right: eyebrow, H2, short copy, and buttons `Enquire Now` (modal), `Admissions Guide` (`/admissions`), `Visit Campus` (`/contact`), plus a phone link `04373-226557`.
+
+---
+
+## 6. INNER PAGES: structure and layout
+
+Every inner page follows this skeleton: `PageBanner → (AnchorBar if long) → Sections with alternating backgrounds → closing CTA band (Enquire Now + Call)`.
+
+### `/about`
+- **AnchorBar:** Our Story · Vision & Belief · Our Promise · Five-Year Ambition · Teach → Lead → Grow.
+- **Our Story** (white): split, photo right, with the Arunodhaya → DELFORD transition (verified facts only).
+- **Vision & Belief** (cream): two large statement cards side by side.
+- **Our Promise** (white): reuse the 6 promise cards in a 3×2 grid.
+- **Five-Year Ambition** (green-soft): a horizontal 5-step timeline. Use only wording supplied by the school, otherwise show `OfficeConfirmNote`.
+- **Teach → Lead → Grow** (white): a three-step diagram, ending with a CTA band.
+
+### `/academics`
+- **AnchorBar:** Dimensions · Stages (one anchor per stage).
+- **Four Dimensions deep-dive** (alternating rows, 4 blocks): each block has number, title, and three labeled sub-blocks: *Purpose · Learning Approach · Developmental Journey*. The journey is shown as a chip chain.
+- **Five Stages:** full detail cards (`id={slug}`) stacked, alternating image side: age/class badge, description, learning focus bullets, `OfficeConfirmNote`, and the `Enquire for [Stage]` button.
+- Close with a CTA band.
+
+### `/people`
+- Four sections: **School Leadership** (empty or "to be introduced by the school" state with no invented names), **Our Teachers**, **Learning Culture & Development** (3-up values), and a **Careers** link card to `/careers`.
+
+### `/facilities`
+- Six photographic learning spaces in a 3×2 grid (same six as the homepage), each with a title, a short description, and a photo.
+- Then a **Student Care, Safety & Transport** card (full width, soft-green) with guidance bullets and `OfficeConfirmNote` where specifics are needed.
+- Then a related-links row (Activities, Gallery, Admissions).
+
+### `/activities` and `/activities/:slug`
+- Grid of co-curricular categories (3-up). Detail page: banner, intro, highlight bullets, a related gallery strip (or empty state), and back/next links. Unknown slug → 404 component.
+
+### `/events` and `/events/:slug`
+- Breadcrumb `Home > Events`, H1 `Events`, intro.
+- **Filter bar** (sticky below the header on desktop, card-style): segmented `All Events | Upcoming Events | Past Events`, a live `Search Events` input (debounced 250ms), a category dropdown with 7 options (Academic, Cultural, Sports, Student Activities, School Celebrations, Parent Engagement, Community), and `Clear all`. Filter state syncs to the URL query string.
+- **Grid:** 3-up cards: 16:9 image, category badge, status badge (Upcoming / Completed), title, date/time/venue meta with icons, `View Details`. Pagination of 9 per page. Zero results → `EmptyState` (different copy for "no events published" vs "no matches").
+- **Bands:** `THE DPS EXPERIENCE: LEARNING BEYOND THE CLASSROOM` (4 blocks) and `FROM DELFORD: NEWS & SCHOOL UPDATES`.
+- **Detail:** loading skeleton, hero image, meta sidebar (sticky on desktop), body, share and back links. Unpublished or missing → friendly fallback.
+
+### `/gallery` and `/gallery/:slug`
+- Filter chips: All · Classrooms · Labs & Library · Arts & Music · Campus & Sports. Masonry or 4:3 grid, a lightbox with keyboard navigation (←/→/Esc) and captions. Empty state until albums are published.
+
+### `/achievements`, `/achievements/:slug`, `/news`, `/results`
+- Same pattern: banner → short intro → feed or `EmptyState` → privacy and verification notice ("Student names and results are published only with school and parent approval.").
+
+### `/careers`
+- Two cards: **Teaching** and **School Office** application instructions, with email and phone links, and "what to include" bullets.
+- Then four educator values (4-up). No fake vacancies.
+
+### `/admissions`
+- **AnchorBar:** Why DPS · Stages & Eligibility · Admissions Process · Fees & FAQs · Enquire / Apply.
+- **Why DPS** (white): 3–4 reasons.
+- **Stages & Eligibility** (cream): a 5-row table or card list, showing stage, class/age range, and `OfficeConfirmNote` for age cut-offs.
+- **Process** (white): a 4-step horizontal stepper (Enquire → Visit & Interact → Submit Documents → Confirmation), vertical on mobile. Describe steps generically and flag specifics for office confirmation.
+- **Fees & FAQs** (green-soft): fees line = "Fee details are shared by the school office." Then an FAQ accordion (8–10 questions with safe, non-fabricated answers).
+- **Enquire / Apply** (white): the validated `EnquiryForm` inline beside a contact card.
+
+### `/contact`
+- Left: verified contact card (phone, email, website, social, "Street address: please confirm with the school office"). Right: validated Contact & Visit Request form (Name, Phone, Email, Preferred visit date, Purpose, Message).
+- Below: a Campus Visit guidance band. No map embed until a verified address exists; show a placeholder card instead.
+
+### `/privacy-policy`, `/terms-and-conditions`
+- A single readable column (max 760px), a sticky table of contents on desktop, and a "Last updated" date. Write sensible institutional text without making legal claims about specific certifications.
+
+### `/admin/*` (isolated shell, no public header or footer)
+- Own layout: left sidebar and top bar. Eight module pages (placeholders with a clear "Connect Firebase to enable" state): Dashboard (KPI tiles showing "—"), Events, Achievements, Gallery, Activities/News/Announcements, Enquiries, Careers/Results/Pages, Media Library/Users/Settings. Marked `noindex`.
+
+### `*`: 404
+- Friendly illustration, a "Back to Home" button, and links to Admissions and Contact.
+
+---
+
+## 7. FORMS AND MODALS
+
+**EnquiryModal / EnquiryForm fields:** Parent Name (required, ≥2 chars), Student Name (required), Phone (required, digits only, 10–13 after stripping spaces, `+` and `-`), Email (required, valid format), Class Interested (select: Pre-KG, LKG, UKG, Class 1 … Class 12), Message (optional, ≤500 chars).
+- Inline validation on blur, error text under each field (`aria-describedby`), focus moves to the first invalid field on submit.
+- On success: generate `DPS-` + 6 uppercase alphanumeric characters, store via `enquiryService` (localStorage now, a Firestore or Cloud Function adapter stubbed), show a confirmation panel with the reference ID, and a "Call us" link.
+- Add a hidden honeypot field and a 3-second minimum submit time as basic spam control.
+- The modal can be opened with a pre-selected class from `StageDetailModal`.
+
+---
+
+## 8. DATA LAYER
+`contentFeedService` exposes `getEvents(params)`, `getEventBySlug`, `getAchievements`, `getNews`, `getResults`, `getGalleryAlbums`, and `getActivities`. Each returns a `Promise` of typed arrays and resolves to `[]` for now. Define the TypeScript types (`SchoolEvent`, `Achievement`, `NewsItem`, `GalleryAlbum`, ...) up front so wiring in Firestore later needs no UI changes.
+
+---
+
+## 9. SEO, ACCESSIBILITY, PERFORMANCE
+- `usePageSeo({title, description, path})` updates `<title>`, meta description, canonical, and Open Graph tags. Title format: `{Page} | DELFORD Public School, Pattukkottai`.
+- `index.html`: `School` JSON-LD (name, URL, phone, email, sameAs social links; **omit** address until verified), theme-color `#174B78`, favicon from the logo.
+- Semantic landmarks (`header/nav/main/footer`), a skip-to-content link, one H1 per page, logical heading order, ≥4.5:1 contrast, visible focus, full keyboard operability.
+- Performance: route-level code splitting (`React.lazy`), lazy images, width/height set, WebP/AVIF where possible, no layout shift, Lighthouse target ≥90 on all four categories.
+- Scroll to top on route change; restore focus to `<main>`.
+
+## 10. HOSTING READINESS
+- `public/.htaccess`: HTTPS redirect plus SPA rewrite (`RewriteRule ^ index.html [L]` for non-file, non-directory requests), gzip, and long cache for hashed assets.
+- `public/robots.txt` (allow all, disallow `/admin`, link the sitemap) and `public/sitemap.xml` listing every public route.
+- Target: static hosting on shared/WordPress-style hosting (e.g., Hostinger).
+
+## 11. RESPONSIVE BREAKPOINTS
+Design mobile-first and verify at 360, 768, 1024, and 1440px. No horizontal scroll at any width. Touch targets ≥44px. Test the sticky Header + AnchorBar stack so it doesn't cover section headings (use `scroll-margin-top: 140px`).
+
+## 12. ASSETS THE SCHOOL MUST SUPPLY
+Official logo (SVG or high-res PNG), campus reel video, ≥12 real photographs (classroom, teacher, lab, library, sports, arts, lawn), the confirmed street address, fee structure, age cut-offs, curriculum/board details, and leadership profiles (with consent). Generate `ASSETS_NEEDED.md` listing each missing item and where it will appear.
+
+## 13. BUILD ORDER
+1. Project setup, tokens, fonts, `school.ts`, router, SEO hook.
+2. UI primitives (Button, Card, Section, MediaFrame, Modal, Accordion, EmptyState, PageBanner, AnchorBar).
+3. Header, Footer, Mobile drawer, EnquiryModal.
+4. Homepage, all 9 sections.
+5. About, Academics, Admissions, Contact.
+6. Facilities, Activities, People, Careers.
+7. Events, Gallery, Achievements, News, Results, with services and empty states.
+8. Legal pages, 404, Admin shell.
+9. SEO files, `.htaccess`, accessibility and performance pass, responsive QA.
+
+## 14. ACCEPTANCE CHECKLIST
+- [ ] Every route in Section 6 loads, has a banner, a unique title and description, and one H1.
+- [ ] No invented facts anywhere; every unconfirmed item shows `OfficeConfirmNote`.
+- [ ] Section backgrounds alternate; splits alternate image side; cards in a row are equal height.
+- [ ] Header dropdowns, drawer, and AnchorBars work by mouse, touch, and keyboard.
+- [ ] Hero carousel controls work; video is muted by default and falls back on reduced motion.
+- [ ] Enquiry flow validates, shows a `DPS-XXXXXX` reference, and stage pre-selection works.
+- [ ] Events filters, search, URL sync, pagination, and empty states work.
+- [ ] No layout shift, no horizontal scroll at 360px, Lighthouse ≥90.
+- [ ] `.htaccess`, `robots.txt`, and `sitemap.xml` are present and complete.
